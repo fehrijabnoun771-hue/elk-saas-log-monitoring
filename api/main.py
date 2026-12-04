@@ -42,8 +42,6 @@ def alias_alerts(x_api_key: str = Header(None)):
     from api.enriched_routes import get_all_alerts
     return get_all_alerts(x_api_key)
 
-app.mount("/", StaticFiles(directory="webapp", html=True), name="webapp")
-
 @app.get("/api/v1/demo/{kind}")
 def trigger_real_demo(kind: str):
     import socket, json
@@ -82,3 +80,7 @@ def trigger_real_demo(kind: str):
     sock = socket.create_connection(("localhost", 5044))
     sock.sendall((json.dumps(ev) + "\n").encode()); sock.close()
     return {"status": "triggered", "scenario": kind, "event": ev}
+
+
+app.mount("/", StaticFiles(directory="webapp", html=True), name="webapp")
+
