@@ -13,11 +13,11 @@ RULES = [
     ("R7_RATE_LIMIT", "INFO", {"term": {"status_code": 429}}, "Seuil Rate Limit atteint (429)"),
     ("R8_DLQ_CHECK", "INFO", {"term": {"log_type.keyword": "unknown"}}, "Log non classe detecte")
 ]
-db["alerts"].delete_many({})
+# keep history
 total = 0
 for code, sev, q, label in RULES:
-    hits = requests.post("http://localhost:9200/saas-logs-*/_search", json={"size": 3, "query": q}).json().get("hits", {}).get("hits", [])
+    hits = requests.post("http://localhost:9200/saas-logs-*/_search", json={"size": 3, "sort": [{"@timestamp": {"order": "desc"}}], "query": q}).json().get("hits", {}).get("hits", [])
     for h in hits:
         total += 1
-        db["alerts"].insert_one({"id": f"ALT-{total:03d}", "rule": code, "severity": sev, "status": "ACTIVE", "service": h["_source"].get("service"), "message": f"[{code}] {label} sur {h['_source'].get('service')}", "detected_at": datetime.now(timezone.utc).isoformat()})
+        db["alerts"].update_one({"es_id": h["_id"]}, {"$setOnInsert": {"id": f"ALT-{h["_id"][:6]}", "rule": code, "severity": sev, "status": "ACTIVE", "service": h["_source"].get("service"), "message": f"[{code}] {label} sur {h['_source'].get('service')}", "detected_at": h["_source"].get("@timestamp", datetime.now(timezone.utc).isoformat())}}, upsert=True)
 print(f"Scan 8 regles termine : {total} alertes enregistrees avec cycle de vie !")

@@ -36,7 +36,7 @@ def search_logs(level: str = "", log_type: str = "", q: str = "", x_api_key: str
     if level: must.append({"term": {"level.keyword": level.upper()}})
     if log_type: must.append({"term": {"log_type.keyword": log_type.lower()}})
     if q: must.append({"match": {"msg": q}})
-    body = {"size": 50, "query": {"bool": {"must": must}} if must else {"match_all": {}}}
+    body = {"size": 50, "sort": [{"@timestamp": {"order": "desc"}}], "query": {"bool": {"must": must}} if must else {"match_all": {}}}
     hits = [h["_source"] for h in requests.post("http://localhost:9200/saas-logs-*/_search", json=body).json().get("hits", {}).get("hits", [])]
     db["search_history"].insert_one({"query": q, "level": level, "log_type": log_type, "count": len(hits), "ts": datetime.now(timezone.utc).isoformat()})
     return {"count": len(hits), "logs": hits}
@@ -66,7 +66,7 @@ def get_all_alerts(x_api_key: str = Header(None)):
     if x_api_key not in ("saas-devops-secret-2026", "viewer-key-2026"):
         raise HTTPException(status_code=401, detail="Invalid API Key")
     db = MongoClient("mongodb://localhost:27017/")["saas_monitoring"]
-    items = list(db["alerts"].find({}, {"_id": 0}).sort("detected_at", -1).limit(50))
+    items = list(db["alerts"].find({}, {"_id": 0}).sort([("detected_at", -1), ("_id", -1)]).limit(50))
     return {"total": len(items), "alerts": items}
 
 @router.post("/alerts/{alert_id}/{action}")
@@ -77,3 +77,24 @@ def update_alert_status(alert_id: str, action: str, x_api_key: str = Header(None
     st = "ACKNOWLEDGED" if action == "ack" else "RESOLVED"
     db["alerts"].update_one({"id": alert_id}, {"$set": {"status": st}})
     return {"id": alert_id, "status": st}
+
+import urllib.request, json
+
+@router.get("/logs/search")
+def search_es_logs(q: str = "", level: str = "", x_api_key: str = Header(None)):
+    if x_api_key not in ("saas-devops-secret-2026", "viewer-key-2026"):
+        raise HTTPException(status_code=401, detail="Invalid API Key")
+    must = []
+    if q:
+        must.append({"query_string": {"query": f"*{q}*", "fields": ["msg", "service", "tenant_id", "log_type"]}})
+    if level:
+        must.append({"term": {"level.keyword": level.upper()}})
+    body = json.dumps({
+        "size": 50,
+        "sort": [{"@timestamp": {"order": "desc"}}],
+        "query": {"bool": {"must": must}} if must else {"match_all": {}}
+    }).encode()
+    req = urllib.request.Request("http://localhost:9200/saas-logs-*/_search", data=body, headers={"Content-Type": "application/json"})
+    res = json.loads(urllib.request.urlopen(req).read())
+    logs = [h["_source"] for h in res.get("hits", {}).get("hits", [])]
+    return {"total": len(logs), "logs": logs}

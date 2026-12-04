@@ -218,7 +218,7 @@ async function loadLogs(){
   const d=await(await fetch(`/api/v1/logs/search?q=${encodeURIComponent(kw)}&level=${lv}`,{headers:H})).json();
   allLogs=d.logs||d.results||(Array.isArray(d)?d:[]);
   document.getElementById('search-count').textContent=`${allLogs.length} logs (recents en haut)`;
-  document.getElementById('logs-tbody').innerHTML=allLogs.slice(0,40).map((l,i)=>{const v=(l.level||'INFO').toUpperCase(),c=v==='ERROR'?'bad':v==='WARN'?'warn':'ok';return`<tr onclick="document.getElementById('log-detail').textContent=JSON.stringify(allLogs[${i}],null,2)"><td>${(l['@timestamp']||'').replace('T',' ').slice(0,19)}</td><td><span class="tag ${c}">${v}</span></td><td><b>${l.service||'-'}</b></td><td>${l.tenant_id||'-'}</td><td>${l.msg||'-'}</td><td>${l.status_code||'-'}</td></tr>`;}).join('');
+  document.getElementById('logs-tbody').innerHTML=allLogs.slice(0,40).map((l,i)=>{const v=(l.level||'INFO').toUpperCase(),c=v==='ERROR'?'bad':v==='WARN'?'warn':'ok';return`<tr onclick="document.getElementById('log-detail').textContent=JSON.stringify(allLogs[${i}],null,2)"><td>${(l['@timestamp']||'').replace('T',' ').slice(0,19)}</td><td><span class="tag ${c}">${v}</span></td><td><b>${l.service||'-'}</b></td><td>${l.tenant_id||'-'}</td><td>${l.msg||l.message||'-'}</td><td>${l.status_code||'-'}</td></tr>`;}).join('');
   const sm={};allLogs.forEach(l=>{const s=l.service||'autre';sm[s]=(sm[s]||0)+1;});
   const top=Object.entries(sm).sort((a,b)=>b-a).slice(0,5),mx=top?top:1;
   document.getElementById('top-services').innerHTML=top.map(([s,n])=>`<div class="svc-bar"><div class="svc-lbl"><span>${s}</span><b>${n}</b></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(n*100/mx)}%"></div></div></div>`).join('');
