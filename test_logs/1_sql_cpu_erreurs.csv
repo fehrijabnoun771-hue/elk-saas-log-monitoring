@@ -1,0 +1,51 @@
+timestamp,level,service,endpoint,error_type,message,response_time_ms,status_code,user_id
+2026-12-05T08:00:53.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table invoices,1926,500,u_1031
+2026-12-05T08:02:20.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,1008,500,u_1049
+2026-12-05T08:03:46.000Z,CRITICAL,db-service,/api/v1/projects,SQL_CONNECTION_REFUSED,SQL connection refused by postgres:5432,65,503,u_1031
+2026-12-05T08:04:50.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 97% on node app-01,3490,200,u_1008
+2026-12-05T08:06:04.000Z,CRITICAL,db-service,/api/v1/projects,SQL_CONNECTION_REFUSED,SQL connection refused by postgres:5432,84,503,u_1072
+2026-12-05T08:07:09.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM tasks took 6156 ms,5376,200,u_1004
+2026-12-05T08:07:58.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM projects took 4832 ms,6410,200,u_1026
+2026-12-05T08:08:43.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 90% on node app-04,2578,200,u_1064
+2026-12-05T08:09:57.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table tasks,2531,500,u_1043
+2026-12-05T08:11:21.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 91% on node app-02,3709,200,u_1099
+2026-12-05T08:12:42.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM invoices took 8649 ms,6462,200,u_1073
+2026-12-05T08:13:33.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 91% on /var/lib/postgresql - no space left,160,507,u_1045
+2026-12-05T08:14:22.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,2971,500,u_1027
+2026-12-05T08:15:41.000Z,CRITICAL,api-gateway,/api/v1/tasks,CPU_HIGH,CPU usage at 98% on node app-03 - throttling requests,4349,503,u_1015
+2026-12-05T08:16:39.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table projects,1883,500,u_1005
+2026-12-05T08:17:56.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 96% on node app-03,2702,200,u_1055
+2026-12-05T08:18:57.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table invoices,1156,500,u_1075
+2026-12-05T08:19:50.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 96% on node app-03,1969,200,u_1087
+2026-12-05T08:20:57.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,3196,500,u_1057
+2026-12-05T08:21:46.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,4794,500,u_1096
+2026-12-05T08:22:46.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,2894,500,u_1031
+2026-12-05T08:23:54.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table tasks,2350,500,u_1010
+2026-12-05T08:24:57.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 94% on node app-01,3940,200,u_1059
+2026-12-05T08:25:52.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 90% on node app-01,3579,200,u_1077
+2026-12-05T08:27:05.000Z,CRITICAL,db-service,/api/v1/projects,SQL_CONNECTION_REFUSED,SQL connection refused by postgres:5432,156,503,u_1011
+2026-12-05T08:28:24.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 89% on node app-03,1737,200,u_1030
+2026-12-05T08:29:54.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table projects,1218,500,u_1011
+2026-12-05T08:30:58.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 96% on node app-01,3501,200,u_1002
+2026-12-05T08:32:22.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table tasks,1695,500,u_1029
+2026-12-05T08:33:48.000Z,CRITICAL,db-service,/api/v1/projects,SQL_CONNECTION_REFUSED,SQL connection refused by postgres:5432,157,503,u_1050
+2026-12-05T08:35:06.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 97% on /var/lib/postgresql - no space left,256,507,u_1052
+2026-12-05T08:35:51.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,3853,500,u_1093
+2026-12-05T08:37:18.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM tasks took 5407 ms,6613,200,u_1035
+2026-12-05T08:38:38.000Z,CRITICAL,api-gateway,/api/v1/tasks,CPU_HIGH,CPU usage at 96% on node app-02 - throttling requests,4134,503,u_1085
+2026-12-05T08:39:42.000Z,CRITICAL,api-gateway,/api/v1/tasks,CPU_HIGH,CPU usage at 96% on node app-02 - throttling requests,4446,503,u_1070
+2026-12-05T08:41:09.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 99% on /var/lib/postgresql - no space left,281,507,u_1004
+2026-12-05T08:42:00.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 95% on /var/lib/postgresql - no space left,235,507,u_1073
+2026-12-05T08:42:53.000Z,ERROR,worker,/api/v1/reports,CPU_HIGH,CPU usage at 88% on node app-01,2155,200,u_1087
+2026-12-05T08:43:54.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 94% on /var/lib/postgresql - no space left,63,507,u_1086
+2026-12-05T08:44:46.000Z,CRITICAL,api-gateway,/api/v1/tasks,CPU_HIGH,CPU usage at 91% on node app-02 - throttling requests,2586,503,u_1075
+2026-12-05T08:45:37.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 93% on /var/lib/postgresql - no space left,121,507,u_1085
+2026-12-05T08:46:57.000Z,ERROR,db-service,/api/v1/tasks,SQL_DEADLOCK,Deadlock detected while updating table invoices,2518,500,u_1028
+2026-12-05T08:47:51.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM projects took 4838 ms,6608,200,u_1034
+2026-12-05T08:48:53.000Z,CRITICAL,db-service,/api/v1/projects,SQL_CONNECTION_REFUSED,SQL connection refused by postgres:5432,179,503,u_1051
+2026-12-05T08:49:56.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM tasks took 8808 ms,8490,200,u_1081
+2026-12-05T08:51:19.000Z,ERROR,db-service,/api/v1/reports,SQL_SLOW_QUERY,Slow SQL query detected: SELECT * FROM invoices took 3875 ms,5366,200,u_1098
+2026-12-05T08:52:17.000Z,CRITICAL,api-gateway,/api/v1/tasks,CPU_HIGH,CPU usage at 90% on node app-03 - throttling requests,4233,503,u_1027
+2026-12-05T08:53:47.000Z,ERROR,db-service,/api/v1/users,DB_POOL_EXHAUSTED,Connection pool exhausted (max=20) for service db-service,1401,500,u_1006
+2026-12-05T08:54:53.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 98% on /var/lib/postgresql - no space left,236,507,u_1043
+2026-12-05T08:55:51.000Z,CRITICAL,worker,/api/v1/invoices,DISK_FULL,Disk usage 96% on /var/lib/postgresql - no space left,51,507,u_1009

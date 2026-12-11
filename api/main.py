@@ -82,5 +82,8 @@ def trigger_real_demo(kind: str):
     return {"status": "triggered", "scenario": kind, "event": ev}
 
 
+from api.scenario_d import router as sc_d_router
+app.include_router(sc_d_router)
+
 app.mount("/", StaticFiles(directory="webapp", html=True), name="webapp")
 
