@@ -1,3 +1,76 @@
+import csv, json, re, time, socket, hashlib, urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+from fastapi import APIRouter, UploadFile, File, HTTPException, Query
+from pymongo import MongoClient
+import redis
+
+router = APIRouter(prefix="/api/v1", tags=["Upload, Recherche & MongoDB"])
+mongo = MongoClient("mongodb://localhost:27017/")["saas_monitoring"]
+rdb = redis.Redis(host="localhost", port=6379, decode_responses=True)
+
+ALLOWED_EXT = {".csv", ".json", ".txt"}
+REQ_FIELDS = ["timestamp","level","service","endpoint","error_type",
+              "message","response_time_ms","status_code","user_id"]
+TXT_RE = re.compile(
+    r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}),(\d+)\s+"
+    r"(INFO|WARNING|WARN|ERROR|CRITICAL|DEBUG)\s+\[([^\]]+)\]\s+"
+    r"(.+?)\s+\(user=([^)]+)\)$"
+)
+
+def send_logstash(docs):
+    s = socket.create_connection(("localhost", 5044), timeout=5)
+    for d in docs:
+        s.sendall((json.dumps(d, ensure_ascii=False) + "\n").encode("utf-8"))
+    s.close()
+
+def invalidate_cache():
+    for k in rdb.keys("search:*"):
+        rdb.delete(k)
+
+@router.post("/upload")
+async def upload_log_file(file: UploadFile = File(...)):
+    t0 = time.time()
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_EXT:
+        raise HTTPException(415, "Format non autorise (CSV, JSON, TXT)")
+    raw = await file.read()
+    text = raw.decode("utf-8", errors="strict")
+    file_hash = hashlib.sha256(raw).hexdigest()[:16]
+    docs = []
+    if ext == ".csv":
+        lines = [l for l in text.splitlines() if l.strip()]
+        hdr = [h.strip() for h in lines[0].split(",")]
+        if hdr != REQ_FIELDS:
+            raise HTTPException(400, f"Colonnes CSV invalides: {hdr}")
+        for idx, line in enumerate(lines[1:], start=2):
+            parts = list(csv.reader([line]))[0]
+            if len(parts) != 9:
+                raise HTTPException(400, f"ligne {idx} : {len(parts)} cols")
+            row = dict(zip(REQ_FIELDS, parts))
+            row["response_time_ms"] = int(row["response_time_ms"])
+            row["status_code"] = int(row["status_code"])
+            row["@timestamp"] = row["timestamp"]
+            row["file_name"] = file.filename
+            row["msg"] = row["message"]
+            docs.append(row)
+    elif ext == ".json":
+        st = text.strip()
+        items = json.loads(st) if st.startswith("[") else [json.loads(l) for l in text.splitlines() if l.strip()]
+        for obj in items:
+            obj["@timestamp"] = obj.get("timestamp", datetime.now(timezone.utc).isoformat())
+            obj["file_name"] = file.filename
+            obj["msg"] = obj.get("message", "")
+            docs.append(obj)
+    elif ext == ".txt":
+        for idx, line in enumerate(text.splitlines(), 1):
+            if not line.strip(): continue
+            m = TXT_RE.match(line.strip())
+            if not m: raise HTTPException(400, f"TXT invalide ligne {idx}")
+            ts, ms, lvl, svc, msg, uid = m.groups()
+            iso = ts.replace(" ", "T") + f".{ms}Z"
+            docs.append({"timestamp":iso,"@timestamp":iso,"level":lvl,"service":svc,"endpoint":"/app","error_type":"APP_LOG","message":msg,"msg":msg,"response_time_ms":100,"status_code":500 if lvl=="ERROR" else 200,"user_id":uid,"file_name":file.filename})
     send_logstash(docs)
     time.sleep(1.5)
     invalidate_cache()
