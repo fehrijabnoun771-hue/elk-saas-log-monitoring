@@ -93,7 +93,7 @@ async function upF(){
   const st=document.getElementById('up-st');
   st.style.color='var(--acc)';st.textContent='Indexation...';
   const fd=new FormData();fd.append('file',selF);
-  const r=await fetch('/api/v1/upload',{method:'POST',body:fd});
+  const r=await fetch('/api/v1/upload',{method:'POST',headers:H,body:fd});
   const d=await r.json();
   if(!r.ok){
     st.style.color='var(--bad)';
@@ -275,7 +275,7 @@ async function upF(){
   const st=document.getElementById('up-st');
   st.style.color='var(--acc)';st.textContent='Indexation...';
   const fd=new FormData();fd.append('file',selF);
-  const r=await fetch('/api/v1/upload',{method:'POST',body:fd});
+  const r=await fetch('/api/v1/upload',{method:'POST',headers:H,body:fd});
   const d=await r.json();
   if(!r.ok){
     st.style.color='var(--bad)';

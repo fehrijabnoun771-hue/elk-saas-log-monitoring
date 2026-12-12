@@ -41,7 +41,7 @@ def search_logs(level: str = "", log_type: str = "", q: str = "", x_api_key: str
     db["search_history"].insert_one({"query": q, "level": level, "log_type": log_type, "count": len(hits), "ts": datetime.now(timezone.utc).isoformat()})
     return {"count": len(hits), "logs": hits}
 
-@router.post("/upload")
+@router.post("/upload_old")
 async def upload_log_file(file: UploadFile = File(...), x_api_key: str = Header(None)):
     role = auth_and_limit(x_api_key)
     if role == "viewer": raise HTTPException(status_code=403, detail="Viewer role cannot upload")

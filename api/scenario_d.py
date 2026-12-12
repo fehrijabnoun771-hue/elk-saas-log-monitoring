@@ -63,6 +63,18 @@ async def upload_log_file(file: UploadFile = File(...)):
             obj["file_name"] = file.filename
             obj["msg"] = obj.get("message", "")
             docs.append(obj)
+    elif ext == ".txt" and text.lstrip().startswith("timestamp,"):
+        lines = [l for l in text.splitlines() if l.strip()]
+        for line in lines[1:]:
+            parts = list(csv.reader([line]))[0]
+            if len(parts) == 9:
+                row = dict(zip(REQ_FIELDS, parts))
+                row["response_time_ms"] = int(row["response_time_ms"])
+                row["status_code"] = int(row["status_code"])
+                row["@timestamp"] = row["timestamp"]
+                row["file_name"] = file.filename
+                row["msg"] = row["message"]
+                docs.append(row)
     elif ext == ".txt":
         for idx, line in enumerate(text.splitlines(), 1):
             if not line.strip(): continue

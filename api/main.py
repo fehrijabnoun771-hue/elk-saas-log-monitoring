@@ -85,5 +85,7 @@ def trigger_real_demo(kind: str):
 from api.scenario_d import router as sc_d_router
 app.include_router(sc_d_router)
 
+from api.scenario_d import router as sc_r
+app.include_router(sc_r)
 app.mount("/", StaticFiles(directory="webapp", html=True), name="webapp")
 
